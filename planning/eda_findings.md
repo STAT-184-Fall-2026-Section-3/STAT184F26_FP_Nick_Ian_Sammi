@@ -86,6 +86,14 @@ not establish why this pattern exists. These results describe the timing of subm
 
 Figure: `figures/ufo_reports_by_daypart.png`.
 
+## Sighting Duration Patterns
+
+The duration analysis showed that the median reported UFO sighting lasted 180 seconds, or approximately three minutes. However, the mean duration was much higher at 10,973 seconds, indicating that a small number of unusually long reports influenced the average. In fact, 5,687 reports lasted longer than one hour, while 2,675 lasted longer than one day. To make the typical duration patterns easier to examine, the histogram focuses on reports lasting between zero and 60 minutes, excluding zero-duration reports and unusually long durations.
+
+These results suggest that most reported sightings were relatively short, although some reports described events lasting considerably longer. Because these durations come from witness reports, they should be interpreted as reported estimates rather than independently verified measurements.
+
+Figure: figures/ufo_sighting_duration_distribution.png
+
 
 
 
