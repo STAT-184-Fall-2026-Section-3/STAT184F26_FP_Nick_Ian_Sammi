@@ -167,3 +167,24 @@ print(state_summary)
 print(shape_summary)
 print(year_summary)
 print(month_summary)
+
+# Create regional comparison chart
+region_plot <- ggplot(region_summary,
+                      aes(x = reorder(region, reports), y = reports)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(
+    title = "Reported UFO Sightings by U.S. Region",
+    x = "Region",
+    y = "Number of Reports"
+  ) +
+  theme_minimal()
+
+# Save regional chart
+ggsave(
+  "figures/ufo_reports_by_region.png",
+  plot = region_plot,
+  width = 9,
+  height = 6,
+  dpi = 300
+)
