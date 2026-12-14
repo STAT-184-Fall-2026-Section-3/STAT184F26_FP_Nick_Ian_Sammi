@@ -55,3 +55,18 @@ Light-based descriptions were substantially more common than any other individua
 Reports with missing or blank shape values were excluded.
 
 The chart is saved at `figures/top_10_ufo_shapes.png`.
+
+##Regional Patterns
+
+The regional analysis showed that the Western United States had the highest number of reported UFO sightings, with 30,474 reports. The South followed with 26,298 reports, 
+
+while the Midwest had 17,369 and the Northeast had 14,072. This suggests that reported sightings were concentrated more heavily in the West and South within the data. 
+
+However, these are total report counts rather than population-adjusted rates, so they do not necessarily indicate that individuals in those regions were more likely to report 
+
+sightings.
+
+
+
+
+
