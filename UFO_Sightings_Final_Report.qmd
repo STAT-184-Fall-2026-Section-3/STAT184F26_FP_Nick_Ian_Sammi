@@ -1,0 +1,585 @@
+---
+title: "UFO Sightings Across the United States"
+subtitle: "An Exploratory Data Analysis"
+author: "Ian, Nick, and Sammi"
+date: "December 2026"
+format:
+  pdf:
+    toc: true
+    number-sections: true
+    colorlinks: true
+    geometry:
+      - margin=1in
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```` r
+```{r setup}
+library(tidyverse)
+
+print("Tidyverse loaded successfully")
+```
+````
+
+```` r
+```{r import data}
+# Import the original datasets
+ufo_sightings <- read_csv("data/raw/ufo_sightings.csv")
+places <- read_csv("data/raw/places.csv")
+```
+````
+
+```` r
+```{r clean-and-combine}
+# 1. Clean the UFO sightings dataset
+
+ufo_clean <- ufo_sightings %>%
+  mutate(
+    city = str_squish(city),
+    state = str_squish(state),
+    country_code = str_to_upper(str_squish(country_code)),
+    shape = str_to_lower(str_squish(shape)),
+    summary = str_squish(summary),
+    reported_duration = str_squish(reported_duration)
+  ) %>%
+  mutate(
+    city = na_if(city, ""),
+    state = na_if(state, ""),
+    shape = na_if(shape, ""),
+    summary = na_if(summary, ""),
+    reported_duration = na_if(reported_duration, "")
+  )
+
+# 2. Clean the geographic places dataset
+
+places_clean <- places %>%
+  mutate(
+    city = str_squish(city),
+    state = str_squish(state),
+    country = str_squish(country),
+    country_code = str_to_upper(str_squish(country_code)),
+    timezone = str_squish(timezone)
+  ) %>%
+  mutate(
+    city = na_if(city, ""),
+    state = na_if(state, ""),
+    country = na_if(country, ""),
+    country_code = na_if(country_code, ""),
+    timezone = na_if(timezone, "")
+  ) %>%
+  filter(
+    !is.na(city),
+    !is.na(country_code)
+  )
+
+# 3. Create standardized matching columns
+
+ufo_clean <- ufo_clean %>%
+  mutate(
+    city_key = str_to_lower(city),
+    state_key = str_to_lower(coalesce(state, "")),
+    country_key = country_code
+  )
+
+places_clean <- places_clean %>%
+  mutate(
+    city_key = str_to_lower(city),
+    state_key = str_to_lower(coalesce(state, "")),
+    country_key = country_code
+  )
+
+places_clean <- places_clean %>%
+  distinct(city_key, state_key, country_key, .keep_all = TRUE)
+
+# 4. Check for duplicate geographic matching keys
+
+duplicate_places <- places_clean %>%
+  count(city_key, state_key, country_key) %>%
+  filter(n > 1)
+
+if (nrow(duplicate_places) > 0) {
+  print(duplicate_places)
+  stop("Duplicate location keys found. Resolve these before joining.")
+}
+
+cat("Remaining duplicate location groups:",
+    nrow(duplicate_places), "\n")
+
+# 5. Combine the datasets
+
+ufo_combined <- ufo_clean %>%
+  left_join(
+    places_clean,
+    by = c("city_key", "state_key", "country_key"),
+    suffix = c("_ufo", "_place")
+  )
+```
+````
+
+```` r
+```{r create-us-data}
+# dataset containing only U.S. sightings
+
+ufo_us <- ufo_combined %>%
+  filter(country_code_ufo == "US") %>%
+  mutate(
+    state_ufo = str_to_upper(str_squish(state_ufo))
+  ) %>%
+  filter(!is.na(state_ufo), state_ufo != "")
+
+# number of U.S. reports
+
+nrow(ufo_us)
+```
+````
+
+```` r
+```{r create-regions}
+# Assign each state to its U.S. Census region
+
+ufo_us <- ufo_us %>%
+  mutate(
+    region = case_when(
+      state_ufo %in% c("CT", "ME", "MA", "NH", "RI", "VT",
+                       "NJ", "NY", "PA") ~ "Northeast",
+
+      state_ufo %in% c("IL", "IN", "MI", "OH", "WI",
+                       "IA", "KS", "MN", "MO", "NE",
+                       "ND", "SD") ~ "Midwest",
+
+      state_ufo %in% c("DE", "FL", "GA", "MD", "NC",
+                       "SC", "VA", "DC", "WV", "AL",
+                       "KY", "MS", "TN", "AR", "LA",
+                       "OK", "TX") ~ "South",
+
+      state_ufo %in% c("AZ", "CO", "ID", "MT", "NV",
+                       "NM", "UT", "WY", "AK", "CA",
+                       "HI", "OR", "WA") ~ "West",
+
+      TRUE ~ NA_character_
+    )
+  )
+
+# Summarize reports by Census region
+
+ufo_us %>%
+  count(region, sort = TRUE)
+```
+````
+
+```` r
+```{r summary-statistics}
+# Overall summary of U.S. UFO reports
+
+ufo_us %>%
+  summarise(
+    total_reports = n(),
+    states = n_distinct(state_ufo),
+    regions = n_distinct(region),
+    median_duration = median(duration_seconds, na.rm = TRUE),
+    mean_duration = mean(duration_seconds, na.rm = TRUE)
+  )
+```
+````
+
+```` r
+```{r state-summary, include=FALSE}
+# Calculate the number of reports in each state
+
+state_summary <- ufo_us %>%
+  count(state_ufo, sort = TRUE) %>%
+  rename(
+    state = state_ufo,
+    reports = n
+  )
+```
+````
+
+```` r
+```{r state-plot, include=FALSE}
+# Create a visualization of reports by state
+
+state_plot <- state_summary %>%
+  slice_max(reports, n = 10) %>%
+  ggplot(aes(
+    x = reorder(state, reports),
+    y = reports
+  )) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(
+    title = "Top 10 States by UFO Sightings",
+    x = "State",
+    y = "Number of Reports"
+  ) +
+  theme_minimal()
+```
+````
+
+```` r
+```{r region-summary, include=FALSE}
+# Calculate the number and percentage of reports by region
+
+region_summary <- ufo_us %>%
+  filter(!is.na(region)) %>%
+  count(region, sort = TRUE) %>%
+  mutate(
+    percentage = round(n / sum(n) * 100, 1)
+  ) %>%
+  rename(reports = n)
+```
+````
+
+```` r
+```{r region-plot, include=FALSE}
+# Visualize reports by Census region
+
+region_plot <- region_summary %>%
+  ggplot(aes(
+    x = reorder(region, reports),
+    y = reports
+  )) +
+  geom_col(fill = "darkseagreen4") +
+  coord_flip() +
+  labs(
+    title = "UFO Sightings by Census Region",
+    x = "Census Region",
+    y = "Number of Reports"
+  ) +
+  theme_minimal()
+```
+````
+
+```` r
+```{r year-summary-2, include=FALSE}
+# Calculate the number of reports by year
+
+year_summary <- ufo_us %>%
+  mutate(year = lubridate::year(reported_date_time)) %>%
+  filter(!is.na(year)) %>%
+  count(year, sort = FALSE)
+```
+````
+
+```` r
+```{r year-plot, include=FALSE}
+# Visualize UFO reports over time
+
+year_plot <- year_summary %>%
+  ggplot(aes(x = year, y = n)) +
+  geom_line(color = "steelblue", linewidth = 1) +
+  geom_point(color = "steelblue", size = 2) +
+  labs(
+    title = "UFO Sightings Reported Over Time",
+    x = "Year",
+    y = "Number of Reports"
+  ) +
+  theme_minimal()
+```
+````
+
+```` r
+```{r month-summary, include=FALSE}
+# Calculate the number of reports by month
+
+month_summary <- ufo_us %>%
+  mutate(month = lubridate::month(reported_date_time, label = TRUE)) %>%
+  filter(!is.na(month)) %>%
+  count(month)
+```
+````
+
+```` r
+```{r month-plot, include=FALSE}
+# Visualize UFO reports by month
+
+month_plot <- month_summary %>%
+  ggplot(aes(x = month, y = n, group = 1)) +
+  geom_line(color = "darkseagreen4", linewidth = 1) +
+  geom_point(color = "darkseagreen4", size = 2) +
+  labs(
+    title = "UFO Sightings by Month",
+    x = "Month",
+    y = "Number of Reports"
+  ) +
+  theme_minimal()
+```
+````
+
+```` r
+```{r shape-summary, include=FALSE}
+# Calculate the most common reported UFO shapes
+
+shape_summary <- ufo_us %>%
+  filter(!is.na(shape), shape != "") %>%
+  count(shape, sort = TRUE) %>%
+  slice_max(n, n = 10)
+```
+````
+
+```` r
+```{r shape-plot, include=FALSE}
+# Create a plot of the 10 most commonly reported UFO shapes
+
+shape_plot <- shape_summary %>%
+  ggplot(aes(x = reorder(shape, n), y = n)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(
+    title = "Top 10 Most Commonly Reported UFO Shapes",
+    x = "Reported Shape",
+    y = "Number of Reports"
+  ) +
+  theme_minimal()
+```
+````
+
+```` r
+```{r daypart-summary, include=FALSE}
+# Calculate the number of reports by time of day
+
+daypart_summary <- ufo_us %>%
+  filter(!is.na(day_part), day_part != "") %>%
+  count(day_part, sort = TRUE)
+```
+````
+
+```` r
+```{r daypart-plot, include=FALSE}
+# Create a plot of UFO reports by time of day
+
+daypart_plot <- daypart_summary %>%
+  ggplot(aes(x = reorder(day_part, n), y = n)) +
+  geom_col(fill = "darkseagreen4") +
+  coord_flip() +
+  labs(
+    title = "UFO Sightings by Time of Day",
+    x = "Time of Day",
+    y = "Number of Reports"
+  ) +
+  theme_minimal()
+```
+````
+
+```` r
+```{r duration-summary, include=FALSE}
+# Summarize reported UFO sighting durations
+
+duration_summary <- ufo_us %>%
+  filter(!is.na(duration_seconds), duration_seconds > 0) %>%
+  summarise(
+    total_reports = n(),
+    mean_duration = mean(duration_seconds),
+    median_duration = median(duration_seconds),
+    minimum_duration = min(duration_seconds),
+    maximum_duration = max(duration_seconds)
+  )
+```
+````
+
+```` r
+```{r duration-plot, include=FALSE}
+# Create a histogram of reported sighting durations
+
+duration_plot <- ufo_us %>%
+  filter(
+    !is.na(duration_seconds),
+    duration_seconds > 0,
+    duration_seconds <= 3600
+  ) %>%
+  ggplot(aes(x = duration_seconds / 60)) +
+  geom_histogram(
+    binwidth = 1,
+    fill = "steelblue",
+    color = "white"
+  ) +
+  labs(
+    title = "Distribution of UFO Sighting Durations",
+    x = "Sighting Duration (Minutes)",
+    y = "Number of Reports"
+  ) +
+  theme_minimal()
+```
+````
+
+## Introduction
+
+Reports of unidentified flying objects (UFOs) have been collected for decades, creating a large dataset that can be used to explore patterns in reported sightings. Although these reports do not verify that sightings were extraterrestrial or identify what witnesses observed, they provide an opportunity to examine when and where people report unusual objects in the sky.
+
+This project explores UFO sighting reports across the United States. Using reported sighting dates, locations, descriptions, and durations, we investigate patterns across states and regions, changes in reporting over time, and the characteristics of reported sightings.
+
+## Research Questions
+
+1.  **How are UFO sighting reports distributed across the United States?** We examine differences in the number of reports across states and Census regions.
+
+2.  **How have UFO sighting reports changed over time, and do reporting patterns vary by month?** We explore annual and monthly reporting trends.
+
+3.  **What characteristics are most common among reported UFO sightings?** We examine reported object shapes, times of day, and sighting duration.
+
+## Data Sources
+
+#### UFO Sightings Dataset:
+
+The primary dataset comes from the June 20, 2023, release of the TidyTuesday project, titled "UFO Sightings" The original reports were submitted to the National UFO Reporting Center (NUFORC), which is an organization that collects and publishes accounts of reported UFO sightings. The dataset was cleaned and expanded by Jon Harmon before being shared through TidyTuesday.
+
+The data set contains information about individual reported sightings, including the date and time, city, state, country, reported object shape, sighting duration, and witness descriptions. It also includes variables such as the time of day and whether images were available for a report. These attributes allow us to investigate patterns in the timing, location, and characteristics of reported sightings.
+
+#### Places Data set:
+
+The supplementary dataset, also provided through the June 20, 2023, TidyTuesday release, has geographic information about the cities associated with reported sightings. Its information includes city names, state and country identifiers, latitude, longitude, population, elevation, and time zone. Geographic information was sourced from GeoNames.
+
+We used this dataset to supplement the primary UFO sightings data with additional location information. Combining the two datasets allowed us to connect individual sighting reports with geographic attributes and conduct a more detailed analysis of reporting patterns across the United States.
+
+## FAIR Data Principles
+
+The datasets that were used in this project support several parts of the FAIR data principles: Findable, Accessible, Interoperable, and Reusable.
+
+Findable: The original UFO sightings and the supplementary places datasets are available through the TidyTuesday GitHub repository. Their descriptive file names and source information make it easy for users to find the data
+
+Accessible: Both datasets are available as CSV files through a public repository and can easily be downloaded. This allows for other users to get the original data without need special means or specific access.
+
+Interoperable: The datasets use common formats and geographic identifiers that allow information from the different sources to be combined as we have done. Through this, we standardized city, state, and country identifiers during the data cleaning process to make the datasets more consistant with each other.
+
+Reusable: The original data sources are documented, and the datasets can be used for more analysis. Our cleaning and preparation steps also help to make the combined data easier to understand and reuse. However, users should be made aware of the limitations of these types of reports and the missing information within the data before drawing hard conclusions.
+
+## Data Preparation and Cleaning
+
+#### Cleaning and combining the Datasets
+
+Before conducting our analysis, we cleaned both datasets to make their variables more consistent and prepare them for merging. We standardized location information, including city, state, and country fields, so that matching geographic records could be identified more reliably.
+
+We also removed duplicate records from the supplementary places dataset using the city, state, and country identifiers. This step was important because duplicate geographic records could cause the number of rows to increase incorrectly when the datasets were joined.
+
+After cleaning, we combined the UFO sightings dataset with the places dataset using the standardized geographic identifiers. The resulting combined dataset contained 96,429 reported sightings and 25 variables.
+
+#### Creating the United States Dataset
+
+Because our research focuses on the United States, we created a separate dataset by filtering the combined data to include only reports with a country code of "US." We also standardized state abbreviations by removing extra spaces and converting them to uppercase.
+
+This produced a final U.S.-only dataset containing 88,213 reported sightings. We used this dataset for our state, regional, monthly, yearly, shape, time-of-day, and duration analyses.
+
+#### Missing Data and Limitations
+
+Some variables contained missing values after the datasets were combined. For example, the combined dataset had missing information for elevation, alternate city names, time of day, and reported shape. We did not replace missing values with estimates, since doing so could introduce information that was not present in the original reports.
+
+Our analysis focuses on reported sightings rather than verified observations. The number of reports in a state or region should not be interpreted as the actual frequency of unexplained objects, since reporting behavior and population differences may influence these totals.
+
+## Variables and Attributes
+
+Our analysis focuses on several attributes from the combined dataset that help describe the location, timing, and characteristics of reported UFO sightings. The original UFO sightings dataset provided variables such as the reported date, city, state, country, object shape, sighting duration, summary, and time of day. These attributes allowed us to examine when sightings were reported and how witnesses described them.
+
+The supplementary places dataset provided geographic attributes, including latitude, longitude, elevation, population, and time zone. These variables added geographic context to the individual sighting reports.
+
+We also created several attributes during data preparation. These included standardized city, state, and country identifiers used to combine the datasets, as well as a United States-only dataset and a Census region classification. The region variable grouped states into the Midwest, Northeast, South, and West to make broader geographic comparisons possible.
+
+## Exploratory Data Analysis
+
+This section explores patterns in the 88,213 UFO sighting reports from the United States. We examine the geographic distribution of reports, changes in reporting over time, and characteristics such as reported object shapes, time of day, and sighting duration. These visualizations help identify patterns in the available reports while recognizing that report counts do not necessarily represent the actual frequency of unexplained objects.
+
+#### Geographic Distribution of Reports
+
+The number of reported UFO sightings is different across states. As shown in @fog-state-reports, California had the largest number of reports with 11,472. Florida was next with 5,838 reports, while Washington had 5,055. Texas and New York followed to complete the top five states.
+
+These differences show that reports we not evenly distributed across the country. However, these totals represent the number of reports in the dataset, not the probability of a specific person having a sighting. Population size and differences in reporting habits could play a part in the number of reports recorded in each state.
+
+![Number of reported UFO sightings by state. Counts are not adjusted for population.](figures/state_reports_by_state.png){width="90%" fig-pos="H"}
+
+#### Regional Distribution of Reports
+
+To compare larger geographic patterns, we grouped the states into the four U.S. Census regions: Midwest, Northeast, South, and West. The West had the highest number of reported sightings, with 30,474, followed by the South with 26,298. The Midwest recorded 17,369 reports, while the Northeast had the lowest total at 14,072.
+
+These results show that western and southern regions accounted for the largest shares of reports in our dataset. As with the state-level comparison, these totals are not adjusted for population and should be interpreted more as sighting patterns and not as sighting rates.
+
+![Number of reported UFO sightings by Census region.](figures/ufo_reports_by_region.png){width="85%" fig-pos="H"}
+
+#### Reporting Trends over Time
+
+looking at reports by year helps us to understand how reporting activity changed over the period covered by the dataset. As shown in @fig-reports-over-time, the highest number of reports occurred in 2014, with 6,480 sightings. The years 2012 and 2013 also contains high reporting totals, with 5,679 and 5,668 reports, respectively.
+
+These patterns suggest that the reporting activity varied significantly over time. However, an increase or decrease in reports does not necessarily indicate a change in the number of unusual objects in the sky. Public interest, access to reporting platforms, and willingness to submit reports may play a part in these trends. Also, the 2023 data is incomplete, this data ends on May 18, sot hat year should not be directly compared with complete years.
+
+![Number of reported UFO sightings by year. The 2023 data are partial.](figures/ufo_reports_over_time.png){#fig-reports-over-time width="90%" fig-pos="H"}
+
+#### Monthly Reporting Patterns
+
+We also looked at how reported sightings varied throughout the calender year. July had the highest number of reports, with 10,431, followed by August with 8,944 and September with 8,435. February had the lowest number of reports, with 5,212.
+
+The higher totals during the summer months might suggest a seasonal pattern within the dataset. Though, this does not mean that UFO sightings actually happen more often during summer. Differences in outdoor activity, visibility, and reporting behavior could contribute to the pattern.
+
+![Number of reported UFO sightings by month.](figures/ufo_reports_by_month.png){#fig-monthly-reports width="90%" fig-pos="H"}
+
+#### Most Commonly Reported Shapes
+
+Another important aspect of the dataset is the shape witnesses assigned to the objects they reported. As shown in @fig-top-shapes, the most common reported shape was "light," with 17,295 reports. Circle came in second with 8,554 reports, followed by triangle with 8,280 and fireball with 6,744.
+
+The wide array of reported shapes demonstrates that witnesses described their observations in many different ways. However, these categories represent witness descriptions rather than verified physical characteristics of the objects. Some reports may also be hard to classify, which helps to explain why there are categories such as "unknown" and "other."
+
+![Ten most frequently reported UFO shapes.](figures/top_10_ufo_shapes.png){#fig-top-shapes width="90%" fig-pos="H"}
+
+#### Reported Sightings by Time of Day
+
+We also dug into the time of day associated with reported sightings. Night had the highest number of reports, with 44,777. Afternoon was the next most common category, with 11,543 reports. followed by astronomical dusk with 9,604.
+
+The big difference between the reports made in the night and reports made in the other categories suggest that the variety of sightings in the dataset took place most commonly at night. An explanation could be that odd looking lights and object are more noticeable against a dark sky. However, the data cannot establish why these reports happened more frequently at night.
+
+![Number of reported UFO sightings by time of day.](figures/ufo_reports_by_daypart.png){#fig-daypart width="90%" fig-pos="H"}
+
+#### Reported Sighting Duration
+
+Finally, we looked into how long the sightings lasted. The median reported duration was 180 seconds (3 minutes), while the mean was about 10,973 seconds, or closer to 3 hours. The large difference between these two values suggests that a small number of very long reports pulled the average duration much higher.
+
+To make the distribution a little easier to interpret, the histogram displays positive sighting duration up to 60 minutes (1 hour). Reports with zero duration and those that last longer than the one hour mark were excluded from our visualization. This allows us to focus the distribution on the majority of the reported sightings without having the extreme values dominate the graph.
+
+![Distribution of reported UFO sighting duration up to 60 minutes. Zero-duration and longer-than-one-hour reports are excluded.](figures/ufo_sighting_duration_distribution.png){#fig-duration width="90%" fig-pos="H"}
+
+## Discussion
+
+The results of our analysis show different pattern in reported UFO sightings across the United States. Geographically, California had the highest number of reports across individual states, while the West had the highest totals among the four Census regions. These findings show that reports were more concentrated more heavily in certain parts of the country.
+
+Reporting activity also changed over time. The highest annual total was in 2014, while July and the highest number of reports among the months. When looking at the characteristics of reported sightings, "light" was the most common shape description, and nighttime came with the largest number of reports. The median reported sighting duration was about three minutes, although a relatively small number of unusually long reports increased the mean drastically.
+
+Overall, these findings cover our research questions by looking at geographic, temporal, and descriptive patterns present in the dataset. They give us a better understanding of how people document UFO sightings, but they do not clearly establish what the witnesses actually observed.
+
+## Limitations
+
+There are many limitations to consider when we conducted the interpretation of the results of our analysis. First, the dataset reports that are submitted by individuals rather than verified observations. A result of this is that the information reflects what witnesses described and chose to report, not confirmed evidence of the seen objects.
+
+Second, the number of reports could very much be influenced by population differences, interest, access, and willingness to submit a report. Because our analysis uses the raw report counts rather than population-adjusted rates, states and regions with more reports cannot automatically be considered to carry a higher likelihood to have sightings.
+
+Missing information is another limitation that we experienced. Some records to not include details such as object shape, time of day, or some geographic parts. As previously mentioned, the 2023 data ends on May 18, meaning that year does not completely represent the calender year.
+
+Finally, some of the reported sightings are interestingly long. These extreme values affect the mean duration, which is why the median gives us a much more accurate representation of a typical report. Together, these limitations mean that our findings should be thought of as patterns within the submitted reports rather than explanations of the UFO sightings themselves.
+
+## Conclusion
+
+This project explored UFO sighting reports across the United States to find patterns in their geographic spread, timing, and reported characteristics. By looking at the main sighting dataset along with the supplementary geographic information, we were able to examine more than 88,000 report in the U.S..
+
+Our analysis found that California had the largest number of reports when comparing individual states and that the West had the highest when comparing Census regions. We also observed higher reporting during the month of July, a peak in yearly reports in 2014 and a very large concentration of reports happening at night. In addition to these findings, we found light to be the most common object shape while the median sighting duration was right around three minutes.
+
+In the end, this analysis provides a good demonstration on how data can be used to identify patterns in large collections or reported observations. Although the results cannot verify the exact nature of the sightings, they give us insight into when, where, and how people have been and will report unusual objects in the sky. We feel that further research could explore population adjusted rates, changes in platforms used for reports over time, and relationships between environmental conditions and reported sightings
+
+## Summary of Regional Findings
+
+The following table summarizes the distribution of reported UFO sightings across the four U.S. Census regions. With the total number of reports, it shows each region's percentage of the 88,213 reports.
+
+| Census Region | Number of Reports | Percentage |
+|:--------------|------------------:|-----------:|
+| West          |            30,474 |      34.5% |
+| South         |            26,298 |      29.8% |
+| Midwest       |            17,369 |      19.7% |
+| Northeast     |            14,072 |      16.0% |
+| **Total**     |        **88,213** | **100.0%** |
+
+The West accounted for approximately one-third of all reports, making it the region with the largest part. The Northeast had the smallest share. These percentages describe the distribution of reports in this dataset and are not population-adjusted percentages.
+
+## Code Appendix
+
+```` R
+```{r ref.label=knitr::all_labels()}
+#| echo: true
+#| eval: false
+```
+````
