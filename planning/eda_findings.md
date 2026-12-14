@@ -63,7 +63,7 @@ Reports with missing or blank shape values were excluded.
 The chart is saved at `figures/top_10_ufo_shapes.png`.
 
 
-##Regional Patterns
+## Regional Patterns
 
 The regional analysis showed that the Western United States had the highest number of reported UFO sightings, with 30,474 reports. The South followed with 26,298 reports, 
 
@@ -74,7 +74,7 @@ However, these are total report counts rather than population-adjusted rates, so
 sightings.
 
 
-##Time-of-Day Patterns
+## Time-of-Day Patterns
 
 The time-of-day analysis revealed that nighttime had the highest number of reported UFO sightings, with 44,777 reports. Afternoon was the second most common category, with 
 
