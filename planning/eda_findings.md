@@ -1,16 +1,19 @@
 # Exploratory Data Analysis Findings
 
+
 ## Dataset Overview
 
 The combined dataset contains 96,429 UFO sighting reports and 25 variables. The reports span December 1925 through May 2023.
 
 The United States accounts for 88,213 reports, approximately 91.5% of the combined dataset. The geographic and temporal analyses therefore focus on U.S. reports.
 
+
 ## Missing Data
 
 The largest amount of missing data occurs in elevation (8.19%) and alternate city names (7.63%). Missing values also occur in day part (2.66%), shape (2.11%), state (0.09%), and summary (0.03%).
 
 Rows were not removed solely because descriptive information was missing. Shape and day-part comparisons exclude records with missing values for those variables.
+
 
 ## Geographic Patterns: Reports by State
 
@@ -21,6 +24,7 @@ California has the highest number of reports (11,472), followed by Florida (5,83
 These are raw report counts rather than population-adjusted rates. Higher counts do not necessarily indicate that residents of those states are more likely to report sightings.
 
 The chart is saved at `figures/state_reports_by_state.png`.
+
 
 ## Temporal Patterns: Reports Over Time
 
@@ -34,6 +38,7 @@ These patterns describe submitted reports over time and do not necessarily repre
 
 The chart is saved at `figures/ufo_reports_over_time.png`.
 
+
 ## Seasonal Patterns: Reports by Month
 
 July had the highest number of reports (10,431), followed by August (8,944) and September (8,435).
@@ -43,6 +48,7 @@ February had the lowest number of reports (5,212).
 Overall, reports were more concentrated during the summer and early fall months. This does not establish that sightings themselves are more frequent during these months.
 
 The chart is saved at `figures/ufo_reports_by_month.png`.
+
 
 ## Shape Patterns: Most Commonly Reported Shapes
 
@@ -56,6 +62,7 @@ Reports with missing or blank shape values were excluded.
 
 The chart is saved at `figures/top_10_ufo_shapes.png`.
 
+
 ##Regional Patterns
 
 The regional analysis showed that the Western United States had the highest number of reported UFO sightings, with 30,474 reports. The South followed with 26,298 reports, 
@@ -65,6 +72,19 @@ while the Midwest had 17,369 and the Northeast had 14,072. This suggests that re
 However, these are total report counts rather than population-adjusted rates, so they do not necessarily indicate that individuals in those regions were more likely to report 
 
 sightings.
+
+
+##Time-of-Day Patterns
+
+The time-of-day analysis revealed that nighttime had the highest number of reported UFO sightings, with 44,777 reports. Afternoon was the second most common category, with 
+
+11,543 reports, followed by astronomical dusk with 9,604 reports. The remaining categories had considerably fewer reports. This suggests that reported sightings were 
+
+concentrated heavily during nighttime hours. One possible explanation is that objects in the sky may be more noticeable against a dark background, although the dataset does 
+
+not establish why this pattern exists. These results describe the timing of submitted reports rather than independently verified events.
+
+Figure: `figures/ufo_reports_by_daypart.png`.
 
 
 
