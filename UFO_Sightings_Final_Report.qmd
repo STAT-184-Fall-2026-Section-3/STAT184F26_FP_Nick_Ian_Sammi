@@ -17,7 +17,7 @@ execute:
 ---
 
 ```` r
-```{r setup}
+```{r setup, include=FALSE}
 library(tidyverse)
 
 print("Tidyverse loaded successfully")
@@ -25,7 +25,7 @@ print("Tidyverse loaded successfully")
 ````
 
 ```` r
-```{r import data}
+```{r import data, include=FALSE}
 # Import the original datasets
 ufo_sightings <- read_csv("data/raw/ufo_sightings.csv")
 places <- read_csv("data/raw/places.csv")
@@ -33,7 +33,7 @@ places <- read_csv("data/raw/places.csv")
 ````
 
 ```` r
-```{r clean-and-combine}
+```{r clean-and-combine, include=FALSE}
 # 1. Clean the UFO sightings dataset
 
 ufo_clean <- ufo_sightings %>%
@@ -120,7 +120,7 @@ ufo_combined <- ufo_clean %>%
 ````
 
 ```` r
-```{r create-us-data}
+```{r create-us-data, include=FALSE}
 # dataset containing only U.S. sightings
 
 ufo_us <- ufo_combined %>%
@@ -137,7 +137,7 @@ nrow(ufo_us)
 ````
 
 ```` r
-```{r create-regions}
+```{r create-regions, include=FALSE}
 # Assign each state to its U.S. Census region
 
 ufo_us <- ufo_us %>%
@@ -171,7 +171,7 @@ ufo_us %>%
 ````
 
 ```` r
-```{r summary-statistics}
+```{r summary-statistics, include=FALSE}
 # Overall summary of U.S. UFO reports
 
 ufo_us %>%
