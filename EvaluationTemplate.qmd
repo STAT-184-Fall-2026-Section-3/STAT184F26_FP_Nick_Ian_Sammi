@@ -1,12 +1,12 @@
 ---
 title: "Self & Peer Evaluations"
 subtitle: "Stat 184 Final Project"
-author: "Your Name Here"
-date: now
+author: "Ian Olinger"
+date: 12/16/2026
 format: pdf
 ---
 <!--Directions
-Use this RMD template to complete peer and self evaluations for your final project. Be sure to answer all prompts for each team member and yourself. You'll upload the knitted PDF (not the RMD) to the appropriate Canvas Portal.
+Use this RMD template to complete peer and self-evaluations for your final project. Be sure to answer all prompts for each team member and yourself. You'll upload the knitted PDF (not the RMD) to the appropriate Canvas Portal.
 --->
 
 
@@ -16,52 +16,52 @@ Use this RMD template to complete peer and self evaluations for your final proje
 
 *Full name of team member you are evaluating, or say "self-evaluation"*
 
+Nick 
 
 ## Evaluation Areas
 
 #### 1. Intellectual Contributions.
 
-*Understanding the project, doing the research, evaluating and interpreting data, creative efforts and problem solving insight, providing intellectual leadership for group.* 
+*Understanding the project, doing the research, evaluating and interpreting data, creative efforts and problem-solving insight, providing intellectual leadership for the group.* 
 
-Score (out of 10): ___
+Score (out of 10): _10_
 
 Justification/Examples:
 
-
+Contributed to the idea of the project and the slideshow that was required for the presentation of our progress. 
 
 
 #### 2. Team Support.
 
 *Enthusiasm, commitment to project, cooperation, respect for other persons’ ideas, willingness to compromise as appropriate, receptiveness to constructive feedback.* 
 
-Score (out of 10): ___
+Score (out of 10): _10_
 
 Justification/Examples:
 
-
-
+Was very respectful and easy to work with and contributed well to the project and making sure we got everything in on time. 
 
 #### 3. Communication Contributions. 
 
 *Effectiveness of communication within team, quality of written work, contributions toward creation of presentation and other written work.* 
 
-Score (out of 10): ___
+Score (out of 10): _10_
 
 Justification/Examples:
 
-
+Responded accordingly to all the messages we needed to share and topics that we needed to talk about. 
 
 
 #### 4. Time Contributions.
 
-*Keeping team on task, meeting deadlines, following through on plans, attendance at team meetings, does equal share of work.* 
+*Keeping the team on task, meeting deadlines, following through on plans, attendance at team meetings, does an equal share of work.* 
 
-Score (out of 10): ___
+Score (out of 10): _10_
 
 Justification/Examples:
 
 
-
+Showed up to everything and worked well with teammates to meet all the deadlines appropriately. 
 
 
 #### 5. Overall / Other Contributions
@@ -69,15 +69,15 @@ Justification/Examples:
 *Score any additional contributions, general remarks, or overall impression of this person as a member of the group.*
 
 
-Score (out of 10): ___
+Score (out of 10): _10_
 
 Justification/Examples:
 
 
+Great member of the group and would definitely work with him again. 
 
 
-
-### Total Score (out of 50): 
+### Total Score (out of 50): 50
 
 
 # Team Member 2
@@ -86,51 +86,52 @@ Justification/Examples:
 
 *Full name of team member you are evaluating, or say "self-evaluation"*
 
+Sammi 
 
 ## Evaluation Areas
 
 #### 1. Intellectual Contributions.
 
-*Understanding the project, doing the research, evaluating and interpreting data, creative efforts and problem solving insight, providing intellectual leadership for group.* 
+*Understanding the project, doing the research, evaluating and interpreting data, creative efforts and problem-solving insight, providing intellectual leadership for group.* 
 
-Score (out of 10): ___
+Score (out of 10): _10_
 
 Justification/Examples:
 
-
+Helped with the topic choice and the research as well as answering the research questions based on our findings. 
 
 
 #### 2. Team Support.
 
 *Enthusiasm, commitment to project, cooperation, respect for other persons’ ideas, willingness to compromise as appropriate, receptiveness to constructive feedback.* 
 
-Score (out of 10): ___
+Score (out of 10): _10_
 
 Justification/Examples:
 
-
+Was very committed to making sure we had everything that we needed and that we would complete this project to the best of our abilities. 
 
 
 #### 3. Communication Contributions. 
 
 *Effectiveness of communication within team, quality of written work, contributions toward creation of presentation and other written work.* 
 
-Score (out of 10): ___
+Score (out of 10): _10_
 
 Justification/Examples:
 
-
+Worked toward the presentation and communicated effectively whenever we needed him to. 
 
 
 #### 4. Time Contributions.
 
-*Keeping team on task, meeting deadlines, following through on plans, attendance at team meetings, does equal share of work.* 
+*Keeping team on task, meeting deadlines, following through on plans, attendance at team meetings, doing an equal share of work.* 
 
-Score (out of 10): ___
+Score (out of 10): _10_
 
 Justification/Examples:
 
-
+Was perfectly adamant about meeting all the deadlines and made sure that we were all on the same page about everything. 
 
 
 
@@ -139,15 +140,15 @@ Justification/Examples:
 *Score any additional contributions, general remarks, or overall impression of this person as a member of the group.*
 
 
-Score (out of 10): ___
+Score (out of 10): _10_
 
 Justification/Examples:
 
+Was a great groupmate and would work with him again for sure. 
 
 
 
-
-### Total Score (out of 50): 
+### Total Score (out of 50): 50
 
 
 # Team Member 3
@@ -155,6 +156,7 @@ Justification/Examples:
 ## Who are you evaluating?
 
 *Full name of team member you are evaluating, or say "self-evaluation"*
+
 
 
 ## Evaluation Areas
